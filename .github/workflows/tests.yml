@@ -1,33 +1,48 @@
+# Continuous integration (CI) tests the application without deploying it.
 name: Tests
+# Run on pushes and pull request activity so failures show up during review.
 on: [push, pull_request]
+# For the same workflow and Git ref, cancel stale runs when a newer one starts.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+# The workflow token only needs to read the repository to check out code.
 permissions:
   contents: read
+# These jobs can run in parallel. Each gets its own clean Ubuntu runner.
 jobs:
+  # Check the core retrieval pipeline without installing model or API packages.
   offline:
     runs-on: ubuntu-latest
     steps:
+      # Copy the repository onto the runner, then select Python 3.12.
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # Run each test file in order: document ingestion and chunking, answer
+      # creation, retrieval, then the complete offline question-answer flow.
+      # Check 25 golden questions for expected sources, citations, answers and refusals.
       - run: |
           python -m unittest discover -s tests -p test_ingestion_chunking.py
           python -m unittest discover -s tests -p test_generation.py
           python -m unittest discover -s tests -p test_retrieval.py
           python -m unittest discover -s tests -p test_offline.py
           python evals/offline_eval.py
+  # Test the optional FastAPI and vector search paths alongside the core tests.
   integrations:
     runs-on: ubuntu-latest
     steps:
+      # This runner does not inherit files or packages from the offline job.
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # Install CPU-only PyTorch first to avoid downloading GPU packages.
+      # Install this project with its API and vector extras from pyproject.toml.
       - name: Install CPU-only integration dependencies
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install '.[api,vector]'
+      # Discover all test files, including the embedding, Chroma and API tests.
       - run: python -m unittest discover -s tests
