@@ -40,6 +40,8 @@ def build_index(
         pass
 
     collection = client.create_collection(collection_name, metadata={"hnsw:space": "cosine"})
+    # Store each passage alongside its vector, source ID and metadata. The same list
+    # position must refer to the same passage in every field.
     collection.add(
         ids=[chunk.chunk_id for chunk in chunks],
         embeddings=embeddings,
@@ -57,6 +59,8 @@ def query_index(
 ) -> list[RetrievedChunk]:
     """Return the nearest chunks for a query embedding."""
     collection = get_client(persist_dir).get_collection(collection_name)
+    # Ask Chroma for the k nearest vectors. Authorization filtering in this demo
+    # happens later in answer_question().
     results = collection.query(query_embeddings=[query_embedding], n_results=k)
 
     retrieved: list[RetrievedChunk] = []

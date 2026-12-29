@@ -13,6 +13,8 @@ def load_markdown_documents(path: str | Path) -> list[Document]:
 def load_markdown_document(path: str | Path) -> Document:
     source_path = Path(path)
     raw_text = source_path.read_text(encoding="utf-8")
+    # Separate the structured header from the document body. Reject invalid metadata
+    # before any chunks enter the index.
     metadata, content = parse_front_matter(raw_text)
     validate_metadata(metadata)
     return Document(source_path=str(source_path), content=content.strip(), metadata=metadata)

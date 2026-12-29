@@ -23,6 +23,8 @@ def get_model():
     return SentenceTransformer(MODEL_NAME)
 
 
+# The vector path represents each passage as a list of numbers. The default lexical
+# demo skips this step.
 def embed_texts(texts: list[str]) -> list[list[float]]:
     """Turn multiple text strings into embedding vectors."""
     model = get_model()

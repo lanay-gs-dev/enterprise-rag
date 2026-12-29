@@ -14,6 +14,8 @@ from enterprise_rag.models import RetrievedChunk
 from enterprise_rag.vectorstore import DEFAULT_COLLECTION_NAME, DEFAULT_PERSIST_DIR, query_index
 
 
+# The question and the indexed passages must use compatible embeddings for nearest-
+# neighbor search.
 def retrieve(
     question: str,
     k: int = 3,

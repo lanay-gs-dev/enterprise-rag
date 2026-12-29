@@ -7,6 +7,8 @@ from enterprise_rag.models import Document, DocumentChunk
 
 @dataclass(frozen=True)
 class ChunkingConfig:
+    # These limits count characters, not model tokens. Overlap carries context
+    # across adjacent chunks.
     max_chars: int = 900
     overlap_chars: int = 150
 
@@ -27,6 +29,7 @@ def chunk_document(document: Document, config: ChunkingConfig | None = None) -> 
     current_start = 0
     current_end = 0
 
+    # Try to keep paragraphs intact before splitting oversized text.
     for paragraph, start, end in paragraphs:
         candidate = paragraph if not current_text else f"{current_text}\n\n{paragraph}"
         if current_text and len(candidate) > active_config.max_chars:
@@ -62,6 +65,8 @@ def _build_chunk(
     end_char: int,
     index: int,
 ) -> DocumentChunk:
+    # The answer cites this source ID and chunk number so a reviewer can locate the
+    # evidence.
     chunk_id = f"{document.source_id}::chunk-{index:04d}"
     return DocumentChunk(
         chunk_id=chunk_id,

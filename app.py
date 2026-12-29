@@ -37,6 +37,8 @@ def main() -> None:
     )
 
     if st.button("Ask", type="primary") and question.strip():
+        # The interactive demo requests two passages. Display the refusal or answer
+        # separately from the supporting documents.
         answer, retrieved = answer_question(question, runtime, k=2)
 
         st.subheader("Answer")

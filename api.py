@@ -37,6 +37,7 @@ class AskResponse(BaseModel):
 
 @lru_cache
 def get_runtime() -> RagRuntime:
+    # Use the default lexical backend for API requests.
     return build_sample_index(ROOT / "data" / "sample")
 
 
@@ -49,6 +50,8 @@ def health() -> dict[str, str]:
 def ask(request: AskRequest) -> AskResponse:
     runtime = get_runtime()
     answer, retrieved = answer_question(request.question, runtime, k=2)
+    # Include the ranked evidence so a client can display the source alongside the
+    # answer.
     return AskResponse(
         answer=answer.text,
         citations=answer.citations,
