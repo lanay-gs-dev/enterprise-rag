@@ -10,6 +10,7 @@ from enterprise_rag.models import RetrievedChunk
 
 
 class GenerationTests(unittest.TestCase):
+    # No evidence means the application must decline to answer.
     def test_refuses_when_no_evidence_is_available(self) -> None:
         answer = answer_from_evidence("What is the travel policy?", [])
 
@@ -17,6 +18,7 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(answer.text, REFUSAL_TEXT)
         self.assertEqual(answer.citations, [])
 
+    # A supported answer must identify its source chunk.
     def test_returns_answer_with_citation_when_evidence_exists(self) -> None:
         chunk = RetrievedChunk(
             chunk_id="security-policy-2026::chunk-0000",
@@ -35,6 +37,7 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(answer.citations, ["security-policy-2026::chunk-0000"])
         self.assertIn("multi-factor authentication", answer.text)
 
+    # Even the highest-ranked result can be too weak to cite.
     def test_refuses_when_best_evidence_score_is_too_low(self) -> None:
         chunk = RetrievedChunk(
             chunk_id="handbook-2026::chunk-0000",
@@ -52,6 +55,8 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue(answer.refused)
         self.assertEqual(answer.citations, [])
 
+    # A missing question is an input error, distinct from a valid question with no
+    # supporting evidence.
     def test_rejects_blank_question(self) -> None:
         with self.assertRaises(ValueError):
             answer_from_evidence("   ", [])

@@ -42,12 +42,15 @@ def main() -> None:
         answer, retrieved = answer_question(question, runtime, k=2)
 
         st.subheader("Answer")
+        # Show a warning when the evidence is insufficient rather than presenting
+        # a refusal as a policy answer.
         if answer.refused:
             st.warning(answer.text)
         else:
             st.write(answer.text)
 
         st.subheader("Citations")
+        # Display source identifiers only when the answer cites evidence.
         if answer.citations:
             for citation in answer.citations:
                 st.code(citation)

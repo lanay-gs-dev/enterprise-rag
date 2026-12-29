@@ -1,9 +1,11 @@
 version: 2
 updates:
+  # Check Python dependency declarations in the repository root each month.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: monthly
+  # Check the GitHub Actions used in CI separately from Python dependencies.
   - package-ecosystem: github-actions
     directory: /
     schedule:

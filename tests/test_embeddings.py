@@ -20,6 +20,8 @@ def embed_texts_or_skip(texts: list[str]) -> list[list[float]]:
 
 
 class EmbeddingTests(unittest.TestCase):
+    # Verify the encoder returns one vector per input and the same dimensions for
+    # queries and passages.
     def test_embeddings_preserve_count_and_dimensions(self) -> None:
         texts = [
             "Employees must use multi-factor authentication.",
@@ -37,6 +39,7 @@ class EmbeddingTests(unittest.TestCase):
         self.assertEqual(len(vectors[0]), 384)
         self.assertEqual(len(query_vector), 384)
 
+    # Compare relative similarity rather than hard-coding model-specific scores.
     def test_related_texts_score_higher_than_unrelated_texts(self) -> None:
         texts = [
             "Employees must use multi-factor authentication.",

@@ -1,3 +1,4 @@
+# Keep local history and development environments out of the Docker build context.
 .git
 .idea
 .venv
@@ -8,6 +9,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+# Exclude local environment values and generated indexes from the image.
 .env
 chroma_db/
 dist/

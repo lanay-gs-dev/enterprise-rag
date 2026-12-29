@@ -15,6 +15,7 @@ from functools import lru_cache
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
+# Reuse the loaded encoder across calls. Lexical searches never need to load it.
 @lru_cache
 def get_model():
     """Load the embedding model once per Python process."""
@@ -30,6 +31,7 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     model = get_model()
     embeddings = model.encode(
         texts,
+        # Unit-length vectors let the tests compare directions with a dot product.
         normalize_embeddings=True,
         show_progress_bar=False,
     )
@@ -38,4 +40,6 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
 def embed_query(question: str) -> list[float]:
     """Turn one user question into one embedding vector."""
+    # Use the document encoder for the question too. Select the single vector from
+    # the batch.
     return embed_texts([question])[0]

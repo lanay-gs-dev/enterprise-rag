@@ -11,6 +11,8 @@ from enterprise_rag.vectorstore import build_index, query_index
 
 
 class VectorStoreTests(unittest.TestCase):
+    # Index two passages and check that the nearest result retains its title, ID
+    # and rank.
     def test_builds_and_queries_chunk_index(self) -> None:
         chunks = [
             DocumentChunk(

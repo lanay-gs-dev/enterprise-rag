@@ -6,6 +6,8 @@ from enterprise_rag.models import Document, MetadataValidationError, validate_me
 
 def load_markdown_documents(path: str | Path) -> list[Document]:
     root = Path(path)
+    # Sort directory inputs for reproducible runs. A single file follows the same
+    # validation path.
     files = sorted(root.rglob("*.md")) if root.is_dir() else [root]
     return [load_markdown_document(file_path) for file_path in files]
 

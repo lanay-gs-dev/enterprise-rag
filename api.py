@@ -15,6 +15,7 @@ from enterprise_rag.pipeline import RagRuntime, answer_question, build_sample_in
 app = FastAPI(title="Enterprise RAG API", version="0.1.0")
 
 
+# Validate incoming question data before retrieval begins.
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000, pattern=r"\S")
 
@@ -28,6 +29,8 @@ class RetrievedChunkResponse(BaseModel):
     rank: int
 
 
+# Expose the evidence alongside the answer so callers can inspect what was
+# retrieved.
 class AskResponse(BaseModel):
     answer: str
     citations: list[str]

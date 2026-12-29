@@ -27,6 +27,8 @@ def retrieve(
         raise ValueError("question cannot be blank")
 
     query_embedding = embed_query(question)
+    # Return candidate passages with their scores. The caller handles label checks
+    # and answer generation.
     return query_index(
         query_embedding,
         k=k,

@@ -26,11 +26,14 @@ class EvalResult:
     case: EvalCase
     top_source_id: str
     retrieved_match: bool
+    # A relevant passage alone cannot pass the case if the answer incorrectly
+    # refused.
     refusal_match: bool
     passed: bool
     answer_text: str
 
 
+# Read expected results from the golden CSV. These labels are test inputs only.
 def load_cases(path: Path = DATASET_PATH) -> list[EvalCase]:
     with path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
@@ -46,6 +49,8 @@ def load_cases(path: Path = DATASET_PATH) -> list[EvalCase]:
 
 
 def run_evaluation(cases: list[EvalCase]) -> list[EvalResult]:
+    # Reuse the same sample index across questions. This runner uses the default
+    # access labels and two results per question.
     runtime = build_sample_index(ROOT / "data" / "sample")
     results: list[EvalResult] = []
 
@@ -54,6 +59,9 @@ def run_evaluation(cases: list[EvalCase]) -> list[EvalResult]:
         top_source_id = retrieved[0].source_id if retrieved else ""
         retrieved_text = "\n".join(chunk.text for chunk in retrieved).lower()
 
+        # A refusal needs no source match. For other cases check the source and
+        # phrase in the retrieved passages. offline_eval.py checks the answer text
+        # instead.
         if case.should_refuse:
             retrieved_match = True
         else:
@@ -80,6 +88,7 @@ def run_evaluation(cases: list[EvalCase]) -> list[EvalResult]:
 def print_report(results: list[EvalResult]) -> None:
     total = len(results)
     passed = sum(result.passed for result in results)
+    # This total includes refusal cases, where retrieval passes by construction.
     retrieval_passed = sum(result.retrieved_match for result in results)
     refusal_passed = sum(result.refusal_match for result in results)
 

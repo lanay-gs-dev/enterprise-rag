@@ -18,6 +18,7 @@ class ApiTests(unittest.TestCase):
     def setUp(self) -> None:
         app.dependency_overrides.clear()
 
+    # A health check should succeed without answering a question.
     def test_health_returns_ok(self) -> None:
         client = TestClient(app)
 
@@ -26,18 +27,22 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    # Mock the runtime to prove invalid requests fail before any indexing work.
     def test_blank_question_rejected_before_runtime(self) -> None:
         with patch("api.get_runtime") as runtime:
             response = TestClient(app).post("/ask", json={"question": "   "})
         self.assertEqual(response.status_code, 422)
         runtime.assert_not_called()
 
+    # Reject oversized input at the API boundary with HTTP 422.
     def test_oversized_question_rejected_before_runtime(self) -> None:
         with patch("api.get_runtime") as runtime:
             response = TestClient(app).post("/ask", json={"question": "x" * 2001})
         self.assertEqual(response.status_code, 422)
         runtime.assert_not_called()
 
+    # Stub retrieval to isolate the HTTP contract. Citation IDs should match the
+    # evidence returned to the client.
     def test_ask_returns_answer_contract(self) -> None:
         retrieved = [
             RetrievedChunk(

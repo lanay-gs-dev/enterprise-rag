@@ -1,3 +1,4 @@
+# Use setuptools to turn the source tree into an installable package.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -7,18 +8,25 @@ name = "enterprise-rag-project"
 version = "0.2.0"
 description = "Explainable local retrieval, grounded answers and enterprise AI portfolio applications."
 requires-python = ">=3.10"
+# The offline baseline only requires the Python standard library.
 dependencies = []
 
 [project.optional-dependencies]
+# Install the API server and HTTP test client with the api extra.
 api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1"]
+# The interactive browser demo uses the ui extra.
 ui = ["streamlit>=1.36,<2"]
+# The vector extra pairs local embeddings with Chroma storage.
 vector = ["chromadb>=1,<2", "sentence-transformers>=3,<6"]
 
+# Discover packages under src rather than including tests and demo scripts.
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# Set the preferred line width for the formatter.
 [tool.ruff]
 line-length = 100
 
+# Let pytest import the source package directly from a checkout.
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -1,12 +1,15 @@
+# Ignore generated Python bytecode and local test caches.
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+# Keep local virtual environments and environment settings out of commits.
 .venv/
 venv/
 .env
 .DS_Store
+# Regenerate local indexes and package builds from source.
 chroma_db/
 dist/
 build/
@@ -15,6 +18,7 @@ build/
 *.egg-info/
 
 
+# Exclude local database files and their journal or write-ahead log files.
 *.sqlite
 *.sqlite-*
 .venv/

@@ -30,6 +30,7 @@ This is the second paragraph with more detail.
 
 
 class IngestionTests(unittest.TestCase):
+    # Use a valid synthetic document as the baseline for the negative cases below.
     def test_loads_markdown_document_with_valid_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "policy.md"
@@ -41,6 +42,8 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(document.title, "Test Policy")
         self.assertIn("first paragraph", document.content)
 
+    # Missing metadata should stop ingestion before any incomplete chunks are
+    # indexed.
     def test_rejects_missing_required_metadata(self) -> None:
         invalid_document = VALID_DOCUMENT.replace("owner: test@example.com\n", "")
 
@@ -51,6 +54,7 @@ class IngestionTests(unittest.TestCase):
             with self.assertRaises(MetadataValidationError):
                 load_markdown_document(path)
 
+    # An unknown label must not silently become public.
     def test_rejects_invalid_security_level(self) -> None:
         invalid_document = VALID_DOCUMENT.replace("security_level: internal", "security_level: secret")
 
@@ -61,6 +65,7 @@ class IngestionTests(unittest.TestCase):
             with self.assertRaises(MetadataValidationError):
                 load_markdown_document(path)
 
+    # Stable document order makes repeated ingestion runs comparable.
     def test_loads_directory_in_sorted_order(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -73,6 +78,7 @@ class IngestionTests(unittest.TestCase):
 
 
 class ChunkingTests(unittest.TestCase):
+    # Splitting must preserve identifiers and metadata needed for citations.
     def test_chunks_document_with_stable_ids_and_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "policy.md"
@@ -86,6 +92,7 @@ class ChunkingTests(unittest.TestCase):
         self.assertEqual(chunks[0].metadata["department"], "Test")
         self.assertTrue(all(chunk.text for chunk in chunks))
 
+    # Overlap must leave room to advance to the next chunk.
     def test_rejects_invalid_chunking_config(self) -> None:
         with self.assertRaises(ValueError):
             ChunkingConfig(max_chars=100, overlap_chars=100)

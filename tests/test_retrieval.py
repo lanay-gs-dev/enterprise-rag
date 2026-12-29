@@ -11,6 +11,8 @@ from enterprise_rag.retrieval import retrieve
 
 
 class RetrievalTests(unittest.TestCase):
+    # Check the handoff from the query encoder to the vector index without
+    # downloading a model.
     def test_retrieve_embeds_question_and_queries_index(self) -> None:
         expected = [
             RetrievedChunk(
@@ -40,6 +42,7 @@ class RetrievalTests(unittest.TestCase):
         )
         self.assertEqual(results, expected)
 
+    # Reject empty input before attempting a vector search.
     def test_rejects_blank_question(self) -> None:
         with self.assertRaises(ValueError):
             retrieve("   ")
