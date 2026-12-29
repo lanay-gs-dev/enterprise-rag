@@ -17,7 +17,7 @@ jobs:
     steps:
       # Copy the repository onto the runner, then select Python 3.12.
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       # Run each test file in order: document ingestion and chunking, answer
@@ -35,7 +35,7 @@ jobs:
     steps:
       # This runner does not inherit files or packages from the offline job.
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       # Install CPU-only PyTorch first to avoid downloading GPU packages.
